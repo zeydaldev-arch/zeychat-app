@@ -1,1 +1,281 @@
 
+/* =====================================
+   ZEYCHAT - MAIN DESIGN SYSTEM
+===================================== */
+
+:root {
+    --primary: #087f50;
+    --primary-dark: #05633e;
+    --primary-light: #e2f5eb;
+
+    --background: #f2f7f4;
+    --surface: #ffffff;
+
+    --text: #183b2d;
+    --text-muted: #82968b;
+
+    --border: #dce9e1;
+    --danger: #dc3545;
+
+    --shadow: 0 15px 45px rgba(0, 70, 40, 0.10);
+}
+
+/* RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* MAIN APP */
+
+.app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER */
+
+.header {
+    width: 100%;
+    background: linear-gradient(
+        135deg,
+        var(--primary-dark),
+        var(--primary)
+    );
+
+    color: white;
+    padding: 25px 40px;
+    box-shadow: 0 4px 15px rgba(0, 70, 40, 0.12);
+}
+
+.header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.header p {
+    margin-top: 7px;
+    color: #d5f5e5;
+    font-size: 14px;
+}
+
+/* AUTH CONTAINER */
+
+.auth-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+/* AUTH PANEL */
+
+.auth-panel {
+    width: 100%;
+    max-width: 440px;
+
+    background: var(--surface);
+    padding: 40px;
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.5s ease;
+}
+
+.auth-panel h2 {
+    font-size: 26px;
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+}
+
+.auth-description {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+/* FORM */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.form-group input {
+    width: 100%;
+    height: 48px;
+
+    padding: 0 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: #fbfdfb;
+
+    font-size: 14px;
+    color: var(--text);
+
+    outline: none;
+    transition: 0.25s;
+}
+
+.form-group input::placeholder {
+    color: #a7b5ac;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(8, 127, 80, 0.10);
+    background: white;
+}
+
+/* BUTTON */
+
+.auth-button {
+    width: 100%;
+    height: 50px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: var(--primary);
+    color: white;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.auth-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(8, 127, 80, 0.20);
+}
+
+.auth-button:active {
+    transform: translateY(0);
+}
+
+/* SWITCH LOGIN / REGISTER */
+
+.switch-text {
+    text-align: center;
+    margin-top: 25px;
+
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.switch-text button {
+    border: none;
+    background: transparent;
+
+    color: var(--primary);
+    font-weight: 700;
+
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.switch-text button:hover {
+    text-decoration: underline;
+}
+
+/* FOOTER */
+
+.footer {
+    width: 100%;
+    padding: 20px;
+    text-align: center;
+
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* ANIMATION */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ACCESSIBILITY */
+
+button:focus-visible {
+    outline: 3px solid rgba(8, 127, 80, 0.35);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .header {
+        padding: 22px;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .auth-container {
+        padding: 25px 15px;
+    }
+
+    .auth-panel {
+        padding: 28px 22px;
+        border-radius: 14px;
+    }
+
+    .auth-panel h2 {
+        font-size: 23px;
+    }
+
+}
+
+@media (max-width: 350px) {
+
+    .auth-panel {
+        padding: 22px 16px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+}
