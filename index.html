@@ -1,1 +1,190 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="ZEYCHAT - Yeni nesil mesajlaşma platformu.">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <title>ZEYCHAT | Mesajlaşma Platformu</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- HEADER -->
+        <header class="header">
+            <h1>ZEYCHAT</h1>
+            <p>Yeni nesil mesajlaşma platformu.</p>
+        </header>
+
+        <!-- AUTHENTICATION -->
+        <main class="auth-container">
+
+            <div class="auth-panel" id="authPanel">
+
+                <!-- LOGIN -->
+                <section id="loginSection">
+
+                    <h2>Tekrar Hoş Geldin!</h2>
+
+                    <p class="auth-description">
+                        ZEYCHAT hesabına giriş yap.
+                    </p>
+
+                    <form id="loginForm">
+
+                        <div class="form-group">
+                            <label for="loginEmail">
+                                E-posta adresi
+                            </label>
+
+                            <input
+                                type="email"
+                                id="loginEmail"
+                                placeholder="ornek@email.com"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loginPassword">
+                                Şifre
+                            </label>
+
+                            <input
+                                type="password"
+                                id="loginPassword"
+                                placeholder="Şifrenizi girin"
+                                autocomplete="current-password"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="auth-button">
+                            Giriş Yap
+                        </button>
+
+                    </form>
+
+                    <p class="switch-text">
+                        Hesabın yok mu?
+                        <button type="button" id="showRegister">
+                            Kayıt Ol
+                        </button>
+                    </p>
+
+                </section>
+
+                <!-- REGISTER -->
+                <section id="registerSection" hidden>
+
+                    <h2>ZEYCHAT'e Katıl</h2>
+
+                    <p class="auth-description">
+                        Yeni hesabını hemen oluştur.
+                    </p>
+
+                    <form id="registerForm">
+
+                        <div class="form-group">
+                            <label for="registerName">
+                                Kullanıcı adı
+                            </label>
+
+                            <input
+                                type="text"
+                                id="registerName"
+                                placeholder="Kullanıcı adınız"
+                                autocomplete="username"
+                                minlength="3"
+                                maxlength="30"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="registerEmail">
+                                E-posta adresi
+                            </label>
+
+                            <input
+                                type="email"
+                                id="registerEmail"
+                                placeholder="ornek@email.com"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="registerPassword">
+                                Şifre
+                            </label>
+
+                            <input
+                                type="password"
+                                id="registerPassword"
+                                placeholder="En az 8 karakter"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword">
+                                Şifre tekrar
+                            </label>
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                placeholder="Şifrenizi tekrar girin"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="auth-button">
+                            Hesap Oluştur
+                        </button>
+
+                    </form>
+
+                    <p class="switch-text">
+                        Zaten hesabın var mı?
+                        <button type="button" id="showLogin">
+                            Giriş Yap
+                        </button>
+                    </p>
+
+                </section>
+
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>© 2026 ZEYCHAT. Tüm hakları saklıdır.</p>
+        </footer>
+
+    </div>
+
+    <!-- SUPABASE JAVASCRIPT -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- ZEYCHAT JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
