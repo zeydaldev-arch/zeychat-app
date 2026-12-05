@@ -1,186 +1,162 @@
 
 /* =====================================
    ZEYCHAT - APPLICATION CORE
-   Version: 1.1.0
+   Version: 1.2.0
    Authentication: Supabase
 ===================================== */
 
 "use strict";
 
-// =====================================
-// SUPABASE CONFIGURATION
-// =====================================
-
 const ZEYCHAT_CONFIG = {
     name: "ZEYCHAT",
-    version: "1.1.0",
-
+    version: "1.2.0",
     supabaseUrl: "https://llccqytenikdgolhqfij.supabase.co",
-
-    // Supabase Dashboard > API Keys
-    // Buraya Publishable Key değerini yapıştır.
-    // Secret Key kullanma!
-    supabasePublishableKey: "sb_publishable_HsHp_U0jVD-1lWJnYOm1Ag_xtAKmM3b"
+    supabasePublishableKey:
+        "sb_publishable_HsHp_U0jVD-1lWJnYOm1Ag_xtAKmM3b"
 };
 
-// =====================================
-// APPLICATION INITIALIZATION
-// =====================================
+document.addEventListener("DOMContentLoaded", async () => {
 
-document.addEventListener("DOMContentLoaded", () => {
-
-    // =================================
     // ELEMENTS
-    // =================================
+    const $ = id => document.getElementById(id);
 
-    const loginSection = document.getElementById("loginSection");
-    const registerSection = document.getElementById("registerSection");
+    const loginSection = $("loginSection");
+    const registerSection = $("registerSection");
+    const authContainer = $("authContainer");
+    const chatSection = $("chatSection");
+    const footer = $("footer");
 
-    const loginForm = document.getElementById("loginForm");
-    const registerForm = document.getElementById("registerForm");
+    const loginForm = $("loginForm");
+    const registerForm = $("registerForm");
 
-    const showRegister = document.getElementById("showRegister");
-    const showLogin = document.getElementById("showLogin");
+    const showRegister = $("showRegister");
+    const showLogin = $("showLogin");
 
-    const loginEmail = document.getElementById("loginEmail");
-    const loginPassword = document.getElementById("loginPassword");
+    const loginEmail = $("loginEmail");
+    const loginPassword = $("loginPassword");
 
-    const registerName = document.getElementById("registerName");
-    const registerEmail = document.getElementById("registerEmail");
-    const registerPassword = document.getElementById("registerPassword");
-    const confirmPassword = document.getElementById("confirmPassword");
+    const registerName = $("registerName");
+    const registerEmail = $("registerEmail");
+    const registerPassword = $("registerPassword");
+    const confirmPassword = $("confirmPassword");
 
-    // =================================
-    // CHECK HTML ELEMENTS
-    // =================================
+    const chatUsername = $("chatUsername");
+    const userAvatar = $("userAvatar");
+    const logoutButton = $("logoutButton");
+
+    const messages = $("messages");
+    const messageForm = $("messageForm");
+    const messageInput = $("messageInput");
 
     const requiredElements = [
-        loginSection,
-        registerSection,
-        loginForm,
-        registerForm,
-        showRegister,
-        showLogin,
-        loginEmail,
-        loginPassword,
-        registerName,
-        registerEmail,
-        registerPassword,
-        confirmPassword
+        loginSection, registerSection, authContainer,
+        chatSection, footer, loginForm, registerForm,
+        showRegister, showLogin, loginEmail, loginPassword,
+        registerName, registerEmail, registerPassword,
+        confirmPassword, chatUsername, userAvatar,
+        logoutButton, messages, messageForm, messageInput
     ];
 
     if (requiredElements.some(element => !element)) {
-        console.error("ZEYCHAT: Gerekli HTML elementleri bulunamadı.");
+        console.error("ZEYCHAT: HTML elementleri eksik.");
         return;
     }
 
-    // =================================
-    // CHECK SUPABASE
-    // =================================
-
+    // SUPABASE
     if (!window.supabase) {
-        alert("Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.");
-        console.error("Supabase JavaScript kütüphanesi bulunamadı.");
+        alert("Supabase yüklenemedi. İnternet bağlantını kontrol et.");
         return;
     }
-
-    if (
-        !ZEYCHAT_CONFIG.supabasePublishableKey ||
-        ZEYCHAT_CONFIG.supabasePublishableKey === "BURAYA_PUBLISHABLE_KEY_YAPISTIR"
-    ) {
-        alert("Supabase Publishable Key henüz eklenmedi.");
-        console.error("Supabase Publishable Key eksik.");
-        return;
-    }
-
-    // =================================
-    // SUPABASE CLIENT
-    // =================================
 
     const supabaseClient = window.supabase.createClient(
         ZEYCHAT_CONFIG.supabaseUrl,
         ZEYCHAT_CONFIG.supabasePublishableKey
     );
 
-    // =================================
-    // APPLICATION CONFIGURATION
-    // =================================
+    let currentUser = null;
+    let renderedUserId = null;
 
-    const ZEYCHAT = {
-        name: ZEYCHAT_CONFIG.name,
-        version: ZEYCHAT_CONFIG.version,
-        status: "online"
-    };
-
-    // =================================
     // SCREEN MANAGEMENT
-    // =================================
-
     function showLoginScreen() {
+        authContainer.hidden = false;
+        chatSection.hidden = true;
+        footer.hidden = false;
 
         loginSection.hidden = false;
         registerSection.hidden = true;
 
         loginForm.reset();
-        registerForm.reset();
-
-        confirmPassword.setCustomValidity("");
-
-        console.log("Giriş ekranı açıldı.");
     }
 
     function showRegisterScreen() {
+        authContainer.hidden = false;
+        chatSection.hidden = true;
+        footer.hidden = false;
 
         loginSection.hidden = true;
         registerSection.hidden = false;
 
-        loginForm.reset();
         registerForm.reset();
-
         confirmPassword.setCustomValidity("");
-
-        console.log("Kayıt ekranı açıldı.");
     }
 
-    // =================================
-    // SCREEN BUTTONS
-    // =================================
+    function showChatScreen(user) {
+        currentUser = user;
+
+        const username =
+            user.user_metadata?.username ||
+            user.email?.split("@")[0] ||
+            "Kullanıcı";
+
+        chatUsername.textContent = username;
+        userAvatar.textContent = username.charAt(0).toUpperCase();
+
+        authContainer.hidden = true;
+        chatSection.hidden = false;
+        footer.hidden = true;
+
+        // Yeni kullanıcı için mesaj alanını temizle.
+        if (renderedUserId !== user.id) {
+            messages.replaceChildren();
+            renderedUserId = user.id;
+
+            const welcome = document.createElement("div");
+            welcome.className = "welcome-message";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Merhaba, " + username + "! 👋";
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent =
+                "ZEYCHAT'e hoş geldin. İlk mesajını gönderebilirsin.";
+
+            welcome.append(heading, paragraph);
+            messages.appendChild(welcome);
+        }
+
+        console.log("ZEYCHAT sohbet ekranı açıldı.");
+    }
 
     showRegister.addEventListener("click", showRegisterScreen);
     showLogin.addEventListener("click", showLoginScreen);
 
-    // =================================
     // PASSWORD VALIDATION
-    // =================================
-
     function validatePasswords() {
+        const matches =
+            registerPassword.value === confirmPassword.value;
 
-        const password = registerPassword.value;
-        const confirmation = confirmPassword.value;
+        confirmPassword.setCustomValidity(
+            matches ? "" : "Şifreler eşleşmiyor."
+        );
 
-        if (password !== confirmation) {
-
-            confirmPassword.setCustomValidity(
-                "Şifreler birbiriyle eşleşmiyor."
-            );
-
-            return false;
-        }
-
-        confirmPassword.setCustomValidity("");
-
-        return true;
+        return matches;
     }
 
     registerPassword.addEventListener("input", validatePasswords);
     confirmPassword.addEventListener("input", validatePasswords);
 
-    // =================================
     // BUTTON MANAGEMENT
-    // =================================
-
-    function setButtonLoading(form, loading, loadingText, normalText) {
-
+    function setLoading(form, loading, normalText, loadingText) {
         const button = form.querySelector("button[type='submit']");
 
         if (!button) return;
@@ -189,30 +165,21 @@ document.addEventListener("DOMContentLoaded", () => {
         button.textContent = loading ? loadingText : normalText;
     }
 
-    // =================================
-    // REGISTER SYSTEM
-    // =================================
-
-    registerForm.addEventListener("submit", async (event) => {
-
+    // REGISTER
+    registerForm.addEventListener("submit", async event => {
         event.preventDefault();
 
         const username = registerName.value.trim();
         const email = registerEmail.value.trim();
         const password = registerPassword.value;
 
-        if (username.length < 3) {
-            alert("Kullanıcı adı en az 3 karakter olmalıdır.");
-            return;
-        }
-
-        if (username.length > 30) {
-            alert("Kullanıcı adı en fazla 30 karakter olabilir.");
+        if (username.length < 3 || username.length > 30) {
+            alert("Kullanıcı adı 3-30 karakter arasında olmalıdır.");
             return;
         }
 
         if (password.length < 8) {
-            alert("Şifreniz en az 8 karakter olmalıdır.");
+            alert("Şifre en az 8 karakter olmalıdır.");
             return;
         }
 
@@ -221,204 +188,194 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        setButtonLoading(
-            registerForm,
-            true,
-            "Hesap oluşturuluyor...",
-            "Hesap Oluştur"
+        setLoading(
+            registerForm, true,
+            "Hesap Oluştur", "Hesap oluşturuluyor..."
         );
 
         try {
-
-            const { data, error } = await supabaseClient.auth.signUp({
-
-                email: email,
-
-                password: password,
-
-                options: {
-                    data: {
-                        username: username
+            const { data, error } =
+                await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: { username }
                     }
-                }
+                });
 
-            });
-
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             registerForm.reset();
 
             if (data.session) {
-
-                alert(
-                    "ZEYCHAT hesabın başarıyla oluşturuldu! " +
-                    "Artık giriş yapabilirsin."
-                );
-
-                showLoginScreen();
-
+                showChatScreen(data.user);
+                alert("ZEYCHAT hesabın oluşturuldu!");
             } else {
-
-                alert(
-                    "Kayıt işlemin başarılı! " +
-                    "E-posta adresine gönderilen doğrulama bağlantısını kontrol et."
-                );
-
                 showLoginScreen();
+                alert(
+                    "Kayıt başarılı! E-posta doğrulamanı tamamladıktan sonra giriş yapabilirsin."
+                );
             }
 
-            console.log("ZEYCHAT: Kayıt işlemi başarılı.");
-
         } catch (error) {
-
             console.error("Kayıt hatası:", error);
-
             alert("Kayıt başarısız: " + error.message);
 
         } finally {
-
-            setButtonLoading(
-                registerForm,
-                false,
-                "Hesap oluşturuluyor...",
-                "Hesap Oluştur"
+            setLoading(
+                registerForm, false,
+                "Hesap Oluştur", "Hesap oluşturuluyor..."
             );
         }
-
     });
 
-    // =================================
-    // LOGIN SYSTEM
-    // =================================
-
-    loginForm.addEventListener("submit", async (event) => {
-
+    // LOGIN
+    loginForm.addEventListener("submit", async event => {
         event.preventDefault();
 
         const email = loginEmail.value.trim();
         const password = loginPassword.value;
 
-        if (!email || !password) {
-            alert("Lütfen e-posta ve şifre bilgilerini gir.");
-            return;
-        }
-
-        setButtonLoading(
-            loginForm,
-            true,
-            "Giriş yapılıyor...",
-            "Giriş Yap"
+        setLoading(
+            loginForm, true,
+            "Giriş Yap", "Giriş yapılıyor..."
         );
 
         try {
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
+            if (error) throw error;
 
-                email: email,
-
-                password: password
-
-            });
-
-            if (error) {
-                throw error;
-            }
-
-            alert(
-                "ZEYCHAT'e hoş geldin! Giriş başarılı."
-            );
-
-            console.log(
-                "Kullanıcı giriş yaptı:",
-                data.user.id
-            );
+            showChatScreen(data.user);
+            loginForm.reset();
 
         } catch (error) {
-
             console.error("Giriş hatası:", error);
-
             alert("Giriş başarısız: " + error.message);
 
         } finally {
-
-            setButtonLoading(
-                loginForm,
-                false,
-                "Giriş yapılıyor...",
-                "Giriş Yap"
+            setLoading(
+                loginForm, false,
+                "Giriş Yap", "Giriş yapılıyor..."
             );
         }
-
     });
 
-    // =================================
-    // SESSION MANAGEMENT
-    // =================================
+    // CHAT MESSAGE SYSTEM
+    function addMessage(text, username) {
+        const welcome = messages.querySelector(".welcome-message");
 
-    async function initializeZEYCHAT() {
+        if (welcome) welcome.remove();
 
-        try {
+        const message = document.createElement("div");
+        message.className = "message own";
 
-            const { data, error } = await supabaseClient.auth.getSession();
+        const content = document.createElement("div");
+        content.textContent = text;
 
-            if (error) {
-                throw error;
-            }
+        const meta = document.createElement("span");
+        meta.className = "message-meta";
 
-            if (data.session) {
+        const time = new Date().toLocaleTimeString("tr-TR", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
 
-                console.log(
-                    "ZEYCHAT oturumu açık:",
-                    data.session.user.email
-                );
+        meta.textContent = username + " · " + time;
 
-            } else {
+        message.append(content, meta);
+        messages.appendChild(message);
 
-                showLoginScreen();
-
-                console.log("Aktif oturum bulunamadı.");
-
-            }
-
-        } catch (error) {
-
-            console.error("Oturum kontrol hatası:", error);
-
-            alert("Oturum kontrolü sırasında bir hata oluştu.");
-
-        }
-
-        console.log(
-            ZEYCHAT.name +
-            " v" +
-            ZEYCHAT.version +
-            " başlatıldı."
-        );
-
-        console.log("Supabase bağlantı istemcisi hazır.");
-
+        messages.scrollTop = messages.scrollHeight;
     }
 
-    // =================================
-    // AUTH STATE LISTENER
-    // =================================
+    messageForm.addEventListener("submit", event => {
+        event.preventDefault();
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-
-        console.log("ZEYCHAT oturum durumu:", event);
-
-        if (session) {
-            console.log("Aktif kullanıcı:", session.user.email);
+        if (!currentUser) {
+            alert("Mesaj göndermek için giriş yapmalısın.");
+            return;
         }
 
+        const text = messageInput.value.trim();
+
+        if (!text) return;
+
+        addMessage(text, chatUsername.textContent);
+
+        messageInput.value = "";
+        messageInput.focus();
     });
 
-    // =================================
-    // START APPLICATION
-    // =================================
+    // LOGOUT
+    logoutButton.addEventListener("click", async () => {
+        if (!confirm("ZEYCHAT hesabından çıkış yapmak istiyor musun?")) {
+            return;
+        }
 
-    initializeZEYCHAT();
+        logoutButton.disabled = true;
 
+        try {
+            const { error } = await supabaseClient.auth.signOut();
+
+            if (error) throw error;
+
+            currentUser = null;
+            renderedUserId = null;
+            showLoginScreen();
+
+        } catch (error) {
+            console.error("Çıkış hatası:", error);
+            alert("Çıkış başarısız: " + error.message);
+
+        } finally {
+            logoutButton.disabled = false;
+        }
+    });
+
+    // SESSION INITIALIZATION
+    try {
+        const { data, error } =
+            await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session?.user) {
+            showChatScreen(data.session.user);
+        } else {
+            showLoginScreen();
+        }
+
+    } catch (error) {
+        console.error("Oturum kontrol hatası:", error);
+        showLoginScreen();
+    }
+
+    // AUTH STATE LISTENER
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        console.log("ZEYCHAT oturum durumu:", event);
+
+        if (event === "SIGNED_OUT") {
+            currentUser = null;
+            renderedUserId = null;
+            showLoginScreen();
+        }
+
+        if (
+            event === "SIGNED_IN" &&
+            session?.user &&
+            currentUser?.id !== session.user.id
+        ) {
+            showChatScreen(session.user);
+        }
+    });
+
+    console.log(
+        ZEYCHAT_CONFIG.name + " v" +
+        ZEYCHAT_CONFIG.version + " başlatıldı."
+    );
 });
